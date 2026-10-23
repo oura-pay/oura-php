@@ -1,0 +1,20 @@
+{
+  "name": "oura/oura",
+  "description": "Official Oura payment gateway SDK for PHP",
+  "type": "library",
+  "license": "MIT",
+  "keywords": ["oura", "payments", "nepal", "esewa", "khalti", "payment-gateway"],
+  "require": {
+    "php": ">=7.4",
+    "ext-curl": "*",
+    "ext-json": "*"
+  },
+  "autoload": {
+    "psr-4": {
+      "Oura\\": "src/"
+    }
+  },
+  "scripts": {
+    "test": "php tests/run.php"
+  }
+}
