@@ -2,16 +2,22 @@
 
 declare(strict_types=1);
 
-namespace Oura;
+namespace OuraPayment;
 
 class Payments
 {
-    public function __construct(private Client $client)
+    private Client $client;
+
+    public function __construct(Client $client)
     {
+        $this->client = $client;
     }
 
     /**
-     * Create a payment. Auto-generates a UUIDv4 Idempotency-Key if omitted.
+     * Create a payment, then send the customer to its checkout_url.
+     * $params: amount (paisa), methods (esewa, khalti, fonepay) and optional currency, reference,
+     * description, metadata, return_url, expires_in. A random Idempotency-Key is generated if you
+     * don't pass one (e.g. your order ID).
      *
      * @param array<string,mixed> $params
      * @return array<string,mixed>
@@ -23,7 +29,7 @@ class Payments
             '/v1/payments',
             [],
             $params,
-            $idempotencyKey ?? self::uuid4()
+            $idempotencyKey ?? Client::uuid4()
         );
     }
 
@@ -33,7 +39,11 @@ class Payments
         return $this->client->request('GET', '/v1/payments/' . rawurlencode($id));
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * One page: ['data' => [...], 'has_more' => bool]. Pass the last ID as $startingAfter.
+     *
+     * @return array<string,mixed>
+     */
     public function list(?int $limit = null, ?string $startingAfter = null): array
     {
         $query = [];
@@ -46,17 +56,13 @@ class Payments
         return $this->client->request('GET', '/v1/payments', $query);
     }
 
-    /** @return array<string,mixed> */
+    /**
+     * Cancel a payment that is not paid yet (status created or pending).
+     *
+     * @return array<string,mixed>
+     */
     public function cancel(string $id): array
     {
         return $this->client->request('POST', '/v1/payments/' . rawurlencode($id) . '/cancel');
-    }
-
-    private static function uuid4(): string
-    {
-        $data = random_bytes(16);
-        $data[6] = chr((ord($data[6]) & 0x0f) | 0x40);
-        $data[8] = chr((ord($data[8]) & 0x3f) | 0x80);
-        return vsprintf('%s%s-%s-%s-%s-%s%s%s', str_split(bin2hex($data), 4));
     }
 }

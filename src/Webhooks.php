@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Oura;
+namespace OuraPayment;
 
 final class Webhooks
 {
@@ -23,10 +23,9 @@ final class Webhooks
             return false;
         }
 
-        $parts = self::parseHeader($signatureHeader);
-        $timestamp = isset($parts['t']) ? filter_var($parts['t'], FILTER_VALIDATE_INT) : false;
-        $presented = $parts['v1'] ?? '';
-        if ($timestamp === false || $timestamp === 0 || $presented === '') {
+        [$rawTimestamp, $signatures] = self::parseHeader($signatureHeader);
+        $timestamp = filter_var($rawTimestamp, FILTER_VALIDATE_INT);
+        if ($timestamp === false || $timestamp === 0 || $signatures === []) {
             return false;
         }
 
@@ -35,7 +34,12 @@ final class Webhooks
         }
 
         $expected = hash_hmac('sha256', $timestamp . '.' . $payload, $secret);
-        return hash_equals($expected, $presented);
+        foreach ($signatures as $signature) {
+            if (hash_equals($expected, $signature)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -55,16 +59,27 @@ final class Webhooks
         return json_decode($payload, true, 512, JSON_THROW_ON_ERROR);
     }
 
-    /** @return array<string,string> */
+    /**
+     * `t=<unix>,v1=<hex>[,v1=<hex>...]`: one v1 per secret while a secret is being rotated.
+     *
+     * @return array{0:string,1:list<string>}
+     */
     private static function parseHeader(string $header): array
     {
-        $parts = [];
+        $timestamp = '';
+        $signatures = [];
         foreach (explode(',', $header) as $segment) {
             if (strpos($segment, '=') !== false) {
                 [$key, $value] = explode('=', $segment, 2);
-                $parts[trim($key)] = trim($value);
+                $key = trim($key);
+                $value = trim($value);
+                if ($key === 't') {
+                    $timestamp = $value;
+                } elseif ($key === 'v1' && $value !== '') {
+                    $signatures[] = $value;
+                }
             }
         }
-        return $parts;
+        return [$timestamp, $signatures];
     }
 }

@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace Oura;
+namespace OuraPayment;
 
 /** Raised for every non-2xx API response and transport failure. */
 class OuraError extends \Exception

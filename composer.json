@@ -1,9 +1,15 @@
 {
-  "name": "oura/oura",
-  "description": "Official Oura payment gateway SDK for PHP",
+  "name": "ourapayment/ourapayment-php",
+  "description": "PHP SDK for OuraPayment: take eSewa, Khalti and Fonepay payments in Nepal.",
   "type": "library",
   "license": "MIT",
-  "keywords": ["oura", "payments", "nepal", "esewa", "khalti", "payment-gateway"],
+  "keywords": ["ourapayment", "payments", "nepal", "esewa", "khalti", "fonepay", "payment-gateway"],
+  "homepage": "https://docs.ourapayment.com/sdks/php/",
+  "support": {
+    "issues": "https://github.com/oura-pay/oura-php/issues",
+    "source": "https://github.com/oura-pay/oura-php",
+    "docs": "https://docs.ourapayment.com/sdks/php/"
+  },
   "require": {
     "php": ">=7.4",
     "ext-curl": "*",
@@ -11,7 +17,7 @@
   },
   "autoload": {
     "psr-4": {
-      "Oura\\": "src/"
+      "OuraPayment\\": "src/"
     }
   },
   "scripts": {
