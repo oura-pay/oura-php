@@ -62,7 +62,8 @@ if ($event['type'] === 'payment.succeeded') {
 http_response_code(200);
 ```
 
-Event types: `payment.succeeded`, `payment.failed`, `payment.expired`, `payment.cancelled`.
+Event types: `payment.succeeded`, `payment.failed`, `payment.expired`, `payment.cancelled`, and for refunds
+`refund.succeeded`, `refund.failed` and `refund.manual_required` (eSewa and Fonepay: finish it in their portal).
 
 ## Check the return URL
 
